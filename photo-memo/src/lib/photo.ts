@@ -134,10 +134,10 @@ export async function deliverFile(blob: Blob, filename: string, useShare: boolea
 
 /* ---------------- persistence ---------------- */
 
-export function loadSettings(): { values: MemoValues; resolutionIndex: number } {
+export function loadSettings(): { values: MemoValues; resolutionIndex: number; showDate: boolean } {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
-    if (!raw) return { values: [null, null, null], resolutionIndex: 0 }
+    if (!raw) return { values: [null, null, null], resolutionIndex: 0, showDate: true }
     const saved = JSON.parse(raw)
     const values: MemoValues = [null, null, null]
     if (Array.isArray(saved.values)) {
@@ -150,17 +150,18 @@ export function loadSettings(): { values: MemoValues; resolutionIndex: number } 
     if (Number.isInteger(saved.resolutionIndex) && saved.resolutionIndex >= 0 && saved.resolutionIndex < 5) {
       resolutionIndex = saved.resolutionIndex
     }
-    return { values, resolutionIndex }
+    const showDate = saved.showDate !== false
+    return { values, resolutionIndex, showDate }
   } catch {
-    return { values: [null, null, null], resolutionIndex: 0 }
+    return { values: [null, null, null], resolutionIndex: 0, showDate: true }
   }
 }
 
-export function saveSettings(values: MemoValues, resolutionIndex: number) {
+export function saveSettings(values: MemoValues, resolutionIndex: number, showDate: boolean) {
   try {
     localStorage.setItem(
       SETTINGS_KEY,
-      JSON.stringify({ values: [values[0], values[1]], resolutionIndex }),
+      JSON.stringify({ values: [values[0], values[1]], resolutionIndex, showDate }),
     )
   } catch {
     // 시크릿 모드 등 저장 실패은 무시.

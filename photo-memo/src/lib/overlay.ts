@@ -56,7 +56,7 @@ export function drawOverlay(
   ctx: CanvasRenderingContext2D,
   imageRect: Rect,
   values: readonly (string | null)[],
-  options: { activeRow: number; editing: boolean },
+  options: { activeRow: number; editing: boolean; showDate?: boolean },
 ) {
   if (!imageRect || imageRect.w <= 0 || imageRect.h <= 0) return
 
@@ -137,7 +137,7 @@ export function drawOverlay(
     ctx.fillStyle = valueGradient
     ctx.fillRect(valueCell.x, valueCell.y, valueCell.w, valueCell.h)
 
-    const value = values[row]
+    const value = row === 2 && options.showDate === false ? null : values[row]
     if (value) {
       drawCellText(ctx, value, valueCell, row === 2, maxTextSize, minTextSize, textInset, verticalInset)
     }

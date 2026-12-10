@@ -49,6 +49,7 @@ interface EngineState {
   editorZoom: { scale: number; tx: number; ty: number }
   activeRow: number
   busy: boolean
+  showDate: boolean
   recognition: SpeechRecognitionLike | null
   speechRow: number
   renderQueued: boolean
@@ -86,6 +87,7 @@ export function useEngine(refs: EngineRefs) {
     open: false,
   })
   const [dateEditorOpen, setDateEditorOpen] = useState(false)
+  const [showDate, setShowDateState] = useState(() => loadSettings().showDate)
 
   const stateRef = useRef<EngineState>({
     mode: "camera",
@@ -103,6 +105,7 @@ export function useEngine(refs: EngineRefs) {
     editorZoom: { scale: 1, tx: 0, ty: 0 },
     activeRow: -1,
     busy: false,
+    showDate: true,
     recognition: null,
     speechRow: -1,
     renderQueued: false,
@@ -129,7 +132,7 @@ export function useEngine(refs: EngineRefs) {
       next[index] = value && value.length ? value : null
       sync({ values: next })
       setValues(next)
-      if (persist) saveSettings(next, resolutionIndexRef.current)
+      if (persist) saveSettings(next, resolutionIndexRef.current, stateRef.current.showDate)
       if (stateRef.current.mode === "editor") requestRender()
     },
      
@@ -483,6 +486,7 @@ export function useEngine(refs: EngineRefs) {
     drawOverlay(ctx, { x: 0, y: 0, w: current.width, h: current.height }, s.values, {
       activeRow: -1,
       editing: false,
+      showDate: s.showDate,
     })
     return canvas
   }, [])
@@ -641,7 +645,7 @@ export function useEngine(refs: EngineRefs) {
     ctx.drawImage(s.current.image, imageRect.x, imageRect.y, imageRect.w, imageRect.h)
     ctx.restore()
 
-    drawOverlay(ctx, imageRect, s.values, { activeRow: s.activeRow, editing: true })
+    drawOverlay(ctx, imageRect, s.values, { activeRow: s.activeRow, editing: true, showDate: s.showDate })
   }, [sync])
 
   const requestRender = useCallback(() => {
@@ -834,6 +838,7 @@ export function useEngine(refs: EngineRefs) {
     const s = stateRef.current
     if (s.mode !== "editor" || !s.current) return
     const row = rowAt(x, y)
+    if (row === 2 && !s.showDate) return
     if (row >= 0) openRowEditor(row)
   }
 
@@ -854,15 +859,35 @@ export function useEngine(refs: EngineRefs) {
   /* ---------------- row editor ---------------- */
 
   function openRowEditor(index: number) {
+    if (index === 2) {
+      openDateEditor()
+      return
+    }
     const s = stateRef.current
     s.activeRow = index
     setActiveRowState(index)
-    if (index === 2) {
-      setDateEditorOpen(true)
-      requestRender()
-      return
-    }
     setRowEditor({ index, open: true })
+    requestRender()
+  }
+
+  function openDateEditor() {
+    const s = stateRef.current
+    s.activeRow = 2
+    setActiveRowState(2)
+    setDateEditorOpen(true)
+    requestRender()
+  }
+
+  function setShowDate(value: boolean) {
+    const s = stateRef.current
+    s.showDate = value
+    setShowDateState(value)
+    if (s.activeRow === 2 && !value) {
+      s.activeRow = -1
+      setActiveRowState(-1)
+      setDateEditorOpen(false)
+    }
+    saveSettings(s.values, resolutionIndexRef.current, value)
     requestRender()
   }
 
@@ -975,7 +1000,7 @@ export function useEngine(refs: EngineRefs) {
     const s = stateRef.current
     resolutionIndexRef.current = index
     setResolutionIndexState(index)
-    saveSettings(s.values, index)
+    saveSettings(s.values, index, s.showDate)
     if (s.mode === "editor" && s.source) {
       s.current = applyResolution(s.source)
       s.editorZoom = { scale: 1, tx: 0, ty: 0 }
@@ -1010,7 +1035,8 @@ export function useEngine(refs: EngineRefs) {
     s.values = values
     s.busy = busy
     s.activeRow = activeRow
-  }, [values, busy, activeRow])
+    s.showDate = showDate
+  }, [values, busy, activeRow, showDate])
 
   // 초기 레이아웃 및 리사이즈 추적
   useEffect(() => {
@@ -1094,6 +1120,9 @@ export function useEngine(refs: EngineRefs) {
     recent,
     rowEditor,
     dateEditorOpen,
+    openDateEditor,
+    setShowDate,
+    showDate,
     onPointerDown,
     onPointerMove,
     onPointerUp,

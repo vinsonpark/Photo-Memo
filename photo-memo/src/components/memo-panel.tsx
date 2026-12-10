@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Field,
   FieldGroup,
@@ -166,6 +167,17 @@ function MemoFields({ engine }: { engine: Engine }) {
           날짜
         </span>
         <DateControl engine={engine} />
+        <label
+          htmlFor="show-date"
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <Checkbox
+            id="show-date"
+            checked={engine.showDate}
+            onCheckedChange={(checked) => engine.setShowDate(checked === true)}
+          />
+          표시
+        </label>
       </Field>
     </FieldGroup>
   )
@@ -253,8 +265,9 @@ function DateControl({ engine }: { engine: Engine }) {
   return (
     <Popover
       open={engine.dateEditorOpen}
-      onOpenChange={(open) => {
-        if (!open) engine.closeDateEditor()
+      onOpenChange={(next) => {
+        if (next) engine.openDateEditor()
+        else engine.closeDateEditor()
       }}
     >
       <PopoverTrigger
@@ -262,11 +275,11 @@ function DateControl({ engine }: { engine: Engine }) {
           <Button
             variant="outline"
             size="sm"
-            className="min-w-0 flex-1 justify-between px-2 font-normal"
+            className="min-w-0 flex-1 justify-between gap-1 px-2 font-normal"
             aria-label="날짜 선택"
           >
             <span className="truncate text-xs">{value || "날짜 선택"}</span>
-            <HugeiconsIcon icon={Calendar01Icon} className="opacity-70" aria-hidden />
+            <HugeiconsIcon icon={Calendar01Icon} className="size-4 shrink-0 opacity-70" aria-hidden />
           </Button>
         }
       />
