@@ -52,7 +52,12 @@ export function PhotoStage({ engine, refs, onImportClick }: Props) {
           />
 
           {showPlaceholder && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-black/45 p-4 text-center">
+            <div
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-black/45 p-4 text-center"
+              onPointerDown={(event) => event.stopPropagation()}
+              onPointerMove={(event) => event.stopPropagation()}
+              onPointerUp={(event) => event.stopPropagation()}
+            >
               <p className="text-sm font-medium text-white/95">{engine.cameraMessage}</p>
               {engine.cameraRetry && (
                 <div className="flex flex-wrap items-center justify-center gap-2">

@@ -47,7 +47,7 @@ export function App() {
           ref={fileInputRef}
           type="file"
           accept="image/*"
-          className="hidden"
+          className="sr-only"
           onChange={(event) => {
             const file = event.target.files?.[0]
             event.target.value = ""
