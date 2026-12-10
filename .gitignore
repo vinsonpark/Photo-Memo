@@ -11,3 +11,12 @@ node_modules/
 
 # Local logs
 *.log
+
+# Impeccable runtime artifacts
+.impeccable/shots/
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/critique/snapshots/
+.impeccable/config.local.json
+.impeccable/binary/

@@ -64,16 +64,24 @@ export function MemoPanel({
 
       <FieldGroup>
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="resolution">해상도</FieldLabel>
+          <FieldLabel htmlFor="resolution" className="shrink-0 whitespace-nowrap">
+            해상도
+          </FieldLabel>
           <Select
+            items={RESOLUTION_OPTIONS}
             value={String(engine.resolutionIndex)}
             onValueChange={(value) => {
               const next = Number(value)
               if (Number.isInteger(next)) engine.setResolutionIndex(next)
             }}
           >
-            <SelectTrigger id="resolution" size="sm" className="w-full min-w-40">
-              <SelectValue placeholder="해상도 선택" />
+            <SelectTrigger id="resolution" size="sm" className="w-full">
+              <SelectValue placeholder="해상도 선택">
+                {(value: unknown) =>
+                  RESOLUTION_OPTIONS.find((option) => option.value === String(value))?.label ??
+                  "해상도 선택"
+                }
+              </SelectValue>
             </SelectTrigger>
             <SelectContent align="end">
               {RESOLUTION_OPTIONS.map((option) => (
@@ -166,10 +174,9 @@ function MemoFields({ engine }: { engine: Engine }) {
         <span className="w-13 shrink-0 text-xs font-semibold text-muted-foreground">
           날짜
         </span>
-        <DateControl engine={engine} />
         <label
           htmlFor="show-date"
-          className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted-foreground"
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground"
         >
           <Checkbox
             id="show-date"
@@ -178,6 +185,7 @@ function MemoFields({ engine }: { engine: Engine }) {
           />
           표시
         </label>
+        <DateControl engine={engine} />
       </Field>
     </FieldGroup>
   )
